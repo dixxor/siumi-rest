@@ -8,7 +8,7 @@ import { adminSessionRouter } from "./routes/admin-session.js";
 import { reservationRouter } from "./routes/reservations.js";
 
 const app = express();
-const port = Number(process.env.API_PORT ?? 4000);
+const port = Number(process.env.PORT ?? process.env.API_PORT ?? 4000);
 app.disable("x-powered-by");
 app.use(helmet());
 app.use(cors({ origin: (origin, callback) => callback(null, !origin || isAllowedWebsiteOrigin(origin)), credentials: true }));
