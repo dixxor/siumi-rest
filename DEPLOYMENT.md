@@ -9,8 +9,10 @@ The root `wrangler.jsonc` points Cloudflare Workers Static Assets at the Vite ou
 In the existing Cloudflare Worker, open **Settings → Build → Build Configuration** and use the repository root as the root directory. Set the build command to
 
 ```sh
-npm ci --prefix apps/web && npm --prefix apps/web run build
+npm run build:cloudflare
 ```
+
+Keep the Cloudflare root directory at the repository root. The build script enters `apps/web` before installing its locked dependencies and building the site. Ensure `apps/web/package-lock.json` is committed to the branch Cloudflare builds.
 
 Use `npx wrangler deploy` as the deploy command. The Worker name in `wrangler.jsonc` must match the existing Worker name in Cloudflare. Set the build variable `VITE_API_BASE_URL` to the public base address of the running API, with no `/api` suffix. Rebuild after changing it.
 
