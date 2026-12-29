@@ -1,4 +1,5 @@
 import { httpServerHandler } from "cloudflare:node";
+import { env as workerEnv } from "cloudflare:workers";
 import * as process from "node:process";
 
 type WorkerEnv = {
@@ -24,10 +25,13 @@ function applyBindings(env: WorkerEnv) {
 export default {
   async fetch(request: Request, env: WorkerEnv, ctx: ExecutionContext): Promise<Response> {
     applyBindings(env);
+    applyBindings(workerEnv as WorkerEnv);
     if (new URL(request.url).pathname === "/api/__bindings") {
       return Response.json({
         envDatabaseUrl: typeof env.DATABASE_URL,
         envWebOrigin: typeof env.WEB_ORIGIN,
+        globalDatabaseUrl: typeof (workerEnv as WorkerEnv).DATABASE_URL,
+        globalWebOrigin: typeof (workerEnv as WorkerEnv).WEB_ORIGIN,
         processDatabaseUrl: typeof process.env.DATABASE_URL,
         processWebOrigin: typeof process.env.WEB_ORIGIN,
       });
