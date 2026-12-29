@@ -24,6 +24,14 @@ function applyBindings(env: WorkerEnv) {
 export default {
   async fetch(request: Request, env: WorkerEnv, ctx: ExecutionContext): Promise<Response> {
     applyBindings(env);
+    if (new URL(request.url).pathname === "/api/__bindings") {
+      return Response.json({
+        envDatabaseUrl: typeof env.DATABASE_URL,
+        envWebOrigin: typeof env.WEB_ORIGIN,
+        processDatabaseUrl: typeof process.env.DATABASE_URL,
+        processWebOrigin: typeof process.env.WEB_ORIGIN,
+      });
+    }
     if (!handler) {
       const { default: server } = await import("../apps/api/src/index");
       handler = httpServerHandler(server) as WorkerHandler;
