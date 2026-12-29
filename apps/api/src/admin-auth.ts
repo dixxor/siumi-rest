@@ -5,6 +5,7 @@ import { db } from "./db.js";
 export type AdminIdentity = { id: string; email: string; role: "owner" | "manager" | "content" };
 const cookieName = "siumi_admin";
 const allowedOrigin = process.env.WEB_ORIGIN ?? "http://localhost:5174";
+export function configuredWebsiteOrigin() { return allowedOrigin; }
 export function isAllowedWebsiteOrigin(origin?: string, referer?: string) {
   let candidate = origin;
   if (!candidate && referer) {

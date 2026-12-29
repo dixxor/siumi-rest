@@ -27,6 +27,7 @@ export default {
     applyBindings(env);
     applyBindings(workerEnv as WorkerEnv);
     if (new URL(request.url).pathname === "/api/__bindings") {
+      const { configuredWebsiteOrigin } = await import("../apps/api/src/admin-auth.js");
       return Response.json({
         envDatabaseUrl: typeof env.DATABASE_URL,
         envWebOrigin: typeof env.WEB_ORIGIN,
@@ -34,6 +35,9 @@ export default {
         globalWebOrigin: typeof (workerEnv as WorkerEnv).WEB_ORIGIN,
         processDatabaseUrl: typeof process.env.DATABASE_URL,
         processWebOrigin: typeof process.env.WEB_ORIGIN,
+        envWebOriginValue: typeof env.WEB_ORIGIN === "string" ? env.WEB_ORIGIN : undefined,
+        processWebOriginValue: process.env.WEB_ORIGIN,
+        apiAllowedOrigin: configuredWebsiteOrigin(),
       });
     }
     if (!handler) {
