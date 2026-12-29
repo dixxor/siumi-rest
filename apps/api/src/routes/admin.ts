@@ -1,13 +1,21 @@
-import { Router } from "express";
+import { Router, raw } from "express";
+import { savePhoto } from "../photo-storage.js";
 import { z } from "zod";
 import { allowRoles, requireAdmin, type AdminIdentity } from "../admin-auth.js";
 import { db } from "../db.js";
 
 const router = Router();
 router.use(requireAdmin);
+router.post("/photos", raw({ type: ["image/jpeg", "image/png", "image/webp"], limit: "5mb" }), async (request, response) => {
+  if (!Buffer.isBuffer(request.body) || !request.body.length) return response.status(400).json({ error: "Choose a JPEG, PNG or WebP image up to 5 MB." });
+  try {
+    const imageUrl = await savePhoto(request.body, request.get("content-type")?.split(";")[0] ?? "");
+    return response.status(201).json({ imageUrl });
+  } catch { return response.status(503).json({ error: "Photo storage is unavailable. Please check the storage setup." }); }
+});
 const idSchema = z.string().uuid();
 const statusSchema = z.enum(["pending", "confirmed", "cancelled", "completed"]);
-const imageLocation = z.string().trim().min(1).max(1000).refine((value) => /^https:\/\//i.test(value) || /^\/photos\/[a-z0-9._-]+\.(?:webp|png|jpe?g)$/i.test(value), "Use an HTTPS image URL or a local /photos/ image path.");
+const imageLocation = z.string().trim().min(1).max(1000).refine((value) => /^https:\/\//i.test(value) || /^\/photos\/[a-z0-9._-]+\.(?:webp|png|jpe?g)$/i.test(value) || /^\/api\/photos\/[0-9a-f-]{36}\.(?:webp|png|jpg)$/.test(value), "Choose an uploaded photo, an HTTPS image URL or a local /photos/ image path.");
 const RoomInput = z.object({
   slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(100),
   name: z.string().trim().min(2).max(120), description: z.string().max(3000).default(""),

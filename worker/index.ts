@@ -1,8 +1,12 @@
 import { httpServerHandler } from "cloudflare:node";
 import { env as workerEnv } from "cloudflare:workers";
 import * as process from "node:process";
+import { setPhotoStorage } from "../apps/api/src/photo-storage";
 
 type WorkerEnv = {
+  SUPABASE_URL?: string;
+  SUPABASE_STORAGE_KEY?: string;
+  SUPABASE_PHOTO_BUCKET?: string;
   WEB_ORIGIN?: unknown;
   DATABASE_URL?: unknown;
   DATABASE_SSL?: unknown;
@@ -24,6 +28,7 @@ function applyBindings(env: WorkerEnv) {
 
 export default {
   async fetch(request: Request, env: WorkerEnv, ctx: ExecutionContext): Promise<Response> {
+    setPhotoStorage({ url: env.SUPABASE_URL, key: env.SUPABASE_STORAGE_KEY, bucket: env.SUPABASE_PHOTO_BUCKET, worker: true });
     applyBindings(env);
     applyBindings(workerEnv as WorkerEnv);
     if (new URL(request.url).pathname === "/api/__bindings") {

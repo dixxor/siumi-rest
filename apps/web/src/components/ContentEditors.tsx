@@ -1,4 +1,5 @@
 import type { FormEvent } from "react";
+import { PhotoPicker } from "./PhotoPicker";
 
 type Room = { slug: string; name: string; description: string; max_occupancy: number; price_per_night: string | null; currency: string; is_active: boolean; amenities: string[]; image_urls: string[] };
 type GalleryImage = { image_url: string; alt_text: string; caption: string; category: string; is_published: boolean };
@@ -26,7 +27,7 @@ export function RoomEditor({ room, onSave, onCancel, loading }: EditorProps & { 
     <label>Visible on website<input name="active" type="checkbox" defaultChecked={room.is_active} /></label>
     <label className="span-two">Description<textarea name="description" defaultValue={room.description} /></label>
     <label className="span-two">Amenities, comma separated<input name="amenities" defaultValue={room.amenities?.join(", ")} /></label>
-    <label className="span-two">Photo paths or HTTPS URLs, comma separated<input name="images" defaultValue={room.image_urls?.join(", ")} /></label>
+    <PhotoPicker name="images" initialValue={room.image_urls?.join(", ")} multiple />
     <button className="admin-primary" disabled={loading}>Save room</button>
     <button className="admin-outline" type="button" onClick={onCancel}>Cancel</button>
   </form>;
@@ -41,7 +42,7 @@ export function GalleryEditor({ image, onSave, onCancel, loading }: EditorProps 
     if (saved) onCancel();
   }
   return <form className="admin-form-grid" onSubmit={submit}>
-    <label className="span-two">Photo path or HTTPS URL<input name="url" defaultValue={image.image_url} required /></label>
+    <PhotoPicker name="url" initialValue={image.image_url} />
     <label>Alternative text<input name="alt" defaultValue={image.alt_text} required minLength={3} /></label>
     <label>Category<select name="category" defaultValue={image.category}>{["property", "rooms", "dining", "destination"].map((category) => <option key={category} value={category}>{category}</option>)}</select></label>
     <label className="span-two">Caption<input name="caption" defaultValue={image.caption} /></label>
