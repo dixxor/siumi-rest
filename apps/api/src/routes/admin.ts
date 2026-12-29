@@ -1,5 +1,5 @@
 import { Router, raw } from "express";
-import { savePhoto } from "../photo-storage.js";
+import { savePhoto, PhotoStorageError } from "../photo-storage.js";
 import { z } from "zod";
 import { allowRoles, requireAdmin, type AdminIdentity } from "../admin-auth.js";
 import { db } from "../db.js";
@@ -11,7 +11,9 @@ router.post("/photos", raw({ type: ["image/jpeg", "image/png", "image/webp"], li
   try {
     const imageUrl = await savePhoto(request.body, request.get("content-type")?.split(";")[0] ?? "");
     return response.status(201).json({ imageUrl });
-  } catch { return response.status(503).json({ error: "Photo storage is unavailable. Please check the storage setup." }); }
+  } catch (error) {
+    return response.status(503).json({ error: error instanceof PhotoStorageError ? error.message : "Photo storage is unavailable. Please check the storage setup." });
+  }
 });
 const idSchema = z.string().uuid();
 const statusSchema = z.enum(["pending", "confirmed", "cancelled", "completed"]);

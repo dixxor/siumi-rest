@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 type StorageConfig = { url?: string; key?: string; bucket?: string; worker?: boolean };
+export class PhotoStorageError extends Error {}
 let config: StorageConfig | undefined;
 export function setPhotoStorage(value: StorageConfig) { config = value; }
 const extensions: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
@@ -18,13 +19,20 @@ export async function savePhoto(data: Buffer, contentType: string) {
   if (url && key) {
     const headers: Record<string, string> = { apikey: key, "Content-Type": contentType };
     if (key.startsWith("eyJ")) headers.Authorization = `Bearer ${key}`;
-    const result = await fetch(`${url}/storage/v1/object/${encodeURIComponent(bucket)}/${name}`, {
-      method: "POST", headers, body: Uint8Array.from(data),
-    });
-    if (!result.ok) throw new Error("Supabase photo upload failed.");
+    let result: Response;
+    try {
+      result = await fetch(`${url}/storage/v1/object/${encodeURIComponent(bucket)}/${name}`, {
+        method: "POST", headers, body: Uint8Array.from(data),
+      });
+    } catch { throw new PhotoStorageError("Could not reach Supabase Storage."); }
+    if (!result.ok) {
+      const detail = await result.text().catch(() => "");
+      if (/bucket.*not found|not found.*bucket/i.test(detail)) throw new PhotoStorageError("The Supabase photo bucket was not found.");
+      throw new PhotoStorageError(`Supabase Storage could not save the photo (HTTP ${result.status}).`);
+    }
     return `${url}/storage/v1/object/public/${encodeURIComponent(bucket)}/${name}`;
   }
-  if (config?.worker || url || key) throw new Error("Photo storage is not configured.");
+  if (config?.worker || url || key) throw new PhotoStorageError("Supabase photo storage settings are missing from the running server.");
   await mkdir(localDirectory, { recursive: true });
   await writeFile(path.join(localDirectory, name), data);
   return `/api/photos/${name}`;
