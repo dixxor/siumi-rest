@@ -12,7 +12,7 @@ const Credentials = z.object({ email: z.string().trim().email().max(254), passwo
 const origin = process.env.WEB_ORIGIN ?? "http://localhost:5174";
 
 router.post("/session", loginLimit, async (request, response) => {
-  if (!isAllowedWebsiteOrigin(request.headers.origin)) return response.status(403).json({ error: "Sign-in must start from the SIUMI REST website." });
+  if (!isAllowedWebsiteOrigin(request.headers.origin, request.headers.referer)) return response.status(403).json({ error: "Sign-in must start from the SIUMI REST website." });
   const parsed = Credentials.safeParse(request.body);
   if (!parsed.success) return response.status(400).json({ error: "Enter a valid email address and password." });
   if (!db) return response.status(503).json({ error: "Admin sign-in is not configured." });
