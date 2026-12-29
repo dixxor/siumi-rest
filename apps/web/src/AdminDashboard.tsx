@@ -9,7 +9,7 @@ type Room = { id: string; slug: string; name: string; description: string; max_o
 type Offer = { id: string; title: string; slug: string; description: string; starts_on: string | null; ends_on: string | null; is_active: boolean };
 type GalleryItem = { id: string; image_url: string; alt_text: string; caption: string; category: string; is_published: boolean };
 type DiningMenuItem = { id: string; category: string; name: string; description: string; price: string };
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:4000";
+const API_BASE = import.meta.env.VITE_API_BASE_URL || (import.meta.env.PROD ? window.location.origin : "http://localhost:4000");
 const tabs = [
   { key: "overview", label: "Overview", icon: LayoutDashboard },
   { key: "reservations", label: "Reservations", icon: CalendarDays },

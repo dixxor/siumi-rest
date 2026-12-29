@@ -19,4 +19,5 @@ app.use("/api/admin", adminSessionRouter);
 app.use("/api/admin", adminRouter);
 app.use((_request, response) => response.status(404).json({ error: "Endpoint not found." }));
 
-app.listen(port, () => console.log(`SIUMI REST API listening on http://localhost:${port}`));
+const server = app.listen(port, () => console.log(`SIUMI REST API listening on port ${port}`));
+export default server;

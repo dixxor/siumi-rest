@@ -4,7 +4,7 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 type BookingContext = { title?: string; message?: string; roomName?: string; submitLabel?: string };
 type BookingModalProps = { open: boolean; onClose: () => void; context?: BookingContext; defaults?: { title?: string; message?: string; submitLabel?: string } };
 type AvailableRoom = { id: string; name: string; price_per_night: string | null; currency: string; available: boolean };
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:4000";
+const API_BASE = import.meta.env.VITE_API_BASE_URL || (import.meta.env.PROD ? window.location.origin : "http://localhost:4000");
 const countryCodes = [["LK", "+94", "Sri Lanka"], ["US", "+1", "United States / Canada"], ["GB", "+44", "United Kingdom"], ["IN", "+91", "India"], ["AU", "+61", "Australia"], ["AE", "+971", "United Arab Emirates"], ["DE", "+49", "Germany"], ["FR", "+33", "France"], ["IT", "+39", "Italy"], ["JP", "+81", "Japan"], ["CN", "+86", "China"], ["SG", "+65", "Singapore"], ["MY", "+60", "Malaysia"], ["MV", "+960", "Maldives"], ["NL", "+31", "Netherlands"], ["CH", "+41", "Switzerland"], ["CA", "+1", "Canada"]] as const;
 
 function localDate(offset = 0) {

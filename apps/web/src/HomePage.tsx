@@ -11,7 +11,7 @@ type PublicRoom = { id: string; name: string; description: string; max_occupancy
 type PublicGalleryImage = { alt_text: string; caption: string; image_url: string; category: string };
 type GalleryPhoto = { title: string; image: string; kind: string };
 type DiningMenuItem = { id: string; category: string; name: string; description: string; price: string };
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:4000";
+const API_BASE = import.meta.env.VITE_API_BASE_URL || (import.meta.env.PROD ? window.location.origin : "http://localhost:4000");
 
 const navTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
