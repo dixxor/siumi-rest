@@ -23,8 +23,12 @@ export function PhotoPicker({ name, initialValue = "", multiple = false }: { nam
       const response = await fetch(`${apiBase}/api/admin/photos`, {
         method: "POST", credentials: "include", headers: { "Content-Type": file.type }, body: file,
       });
-      const result = await response.json().catch(() => ({})) as { imageUrl?: string; error?: string };
-      if (!response.ok || !result.imageUrl) throw new Error(result.error || "Photo upload failed.");
+      const raw = await response.text();
+      let result: { imageUrl?: string; error?: string } = {};
+      try { result = JSON.parse(raw); } catch {
+        if (!response.ok) throw new Error(`Photo upload failed (${response.status}). ${raw.slice(0, 160)}`);
+      }
+      if (!response.ok || !result.imageUrl) throw new Error(result.error || `Photo upload failed (${response.status}).`);
       setValue((current) => multiple && current.trim() ? `${current}, ${result.imageUrl}` : result.imageUrl!);
       setFileName(file.name);
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Photo upload failed."); }

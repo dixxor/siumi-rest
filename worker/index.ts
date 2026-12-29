@@ -28,7 +28,13 @@ function applyBindings(env: WorkerEnv) {
 
 export default {
   async fetch(request: Request, env: WorkerEnv, ctx: ExecutionContext): Promise<Response> {
-    setPhotoStorage({ url: env.SUPABASE_URL, key: env.SUPABASE_STORAGE_KEY, bucket: env.SUPABASE_PHOTO_BUCKET, worker: true });
+    const globalEnv = workerEnv as WorkerEnv;
+    setPhotoStorage({
+      url: env.SUPABASE_URL ?? globalEnv.SUPABASE_URL,
+      key: env.SUPABASE_STORAGE_KEY ?? globalEnv.SUPABASE_STORAGE_KEY,
+      bucket: env.SUPABASE_PHOTO_BUCKET ?? globalEnv.SUPABASE_PHOTO_BUCKET,
+      worker: true,
+    });
     applyBindings(env);
     applyBindings(workerEnv as WorkerEnv);
     if (new URL(request.url).pathname === "/api/__bindings") {
@@ -40,6 +46,14 @@ export default {
         globalWebOrigin: typeof (workerEnv as WorkerEnv).WEB_ORIGIN,
         processDatabaseUrl: typeof process.env.DATABASE_URL,
         processWebOrigin: typeof process.env.WEB_ORIGIN,
+        envSupabaseUrl: typeof env.SUPABASE_URL,
+        envSupabaseKey: typeof env.SUPABASE_STORAGE_KEY,
+        envSupabaseBucket: typeof env.SUPABASE_PHOTO_BUCKET,
+        globalSupabaseUrl: typeof globalEnv.SUPABASE_URL,
+        globalSupabaseKey: typeof globalEnv.SUPABASE_STORAGE_KEY,
+        globalSupabaseBucket: typeof globalEnv.SUPABASE_PHOTO_BUCKET,
+        supabaseUrlValue: env.SUPABASE_URL ?? globalEnv.SUPABASE_URL,
+        supabaseBucketValue: env.SUPABASE_PHOTO_BUCKET ?? globalEnv.SUPABASE_PHOTO_BUCKET,
         envWebOriginValue: typeof env.WEB_ORIGIN === "string" ? env.WEB_ORIGIN : undefined,
         processWebOriginValue: process.env.WEB_ORIGIN,
         apiAllowedOrigin: configuredWebsiteOrigin(),

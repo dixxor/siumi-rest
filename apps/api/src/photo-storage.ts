@@ -17,8 +17,11 @@ export async function savePhoto(data: Buffer, contentType: string) {
   const key = config?.key ?? process.env.SUPABASE_STORAGE_KEY;
   const bucket = config?.bucket ?? process.env.SUPABASE_PHOTO_BUCKET ?? "hotel-photos";
   if (url && key) {
-    const headers: Record<string, string> = { apikey: key, "Content-Type": contentType };
-    if (key.startsWith("eyJ")) headers.Authorization = `Bearer ${key}`;
+    const headers: Record<string, string> = {
+      apikey: key,
+      Authorization: `Bearer ${key}`,
+      "Content-Type": contentType,
+    };
     let result: Response;
     try {
       result = await fetch(`${url}/storage/v1/object/${encodeURIComponent(bucket)}/${name}`, {
