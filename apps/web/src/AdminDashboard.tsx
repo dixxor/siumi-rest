@@ -94,6 +94,11 @@ export default function AdminDashboard() {
     adminRequest<{ admin: AdminIdentity }>("/session").then((result) => { setAdmin(result.admin); if (result.admin.role === "content") setTab("rooms"); }).catch((reason) => setError(explainAdminError(reason))).finally(() => setCheckingSession(false));
   }, []);
   useEffect(() => { if (admin) void loadTab(tab); }, [admin, tab, loadTab]);
+  useEffect(() => {
+    if (!success) return;
+    const timeout = window.setTimeout(() => setSuccess(""), 4000);
+    return () => window.clearTimeout(timeout);
+  }, [success]);
 
   const mutate = async (path: string, method: string, value?: unknown) => {
     setError(""); setSuccess(""); setLoading(true);
