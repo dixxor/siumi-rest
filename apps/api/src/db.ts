@@ -10,3 +10,5 @@ export const db = connectionString
       connectionTimeoutMillis: 5_000,
     })
   : null;
+
+if (db) db.on("error", (error) => console.error("PostgreSQL pool error:", error));

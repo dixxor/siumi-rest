@@ -35,11 +35,9 @@ function unavailable(response: Parameters<import("express").RequestHandler>[1]) 
 router.get("/dashboard", allowRoles("owner", "manager"), async (_request, response) => {
   if (unavailable(response)) return;
   try {
-    const [reservations, rooms, recent] = await Promise.all([
-      db!.query("SELECT status, count(*)::int AS count FROM reservations GROUP BY status"),
-      db!.query("SELECT count(*)::int AS total, count(*) FILTER (WHERE is_active)::int AS active FROM rooms"),
-      db!.query("SELECT b.booking_reference, b.guest_name, b.check_in, b.check_out, b.status, r.name AS room_name FROM reservations b JOIN rooms r ON r.id = b.room_id ORDER BY b.created_at DESC LIMIT 8"),
-    ]);
+    const reservations = await db!.query("SELECT status, count(*)::int AS count FROM reservations GROUP BY status");
+    const rooms = await db!.query("SELECT count(*)::int AS total, count(*) FILTER (WHERE is_active)::int AS active FROM rooms");
+    const recent = await db!.query("SELECT b.booking_reference, b.guest_name, b.check_in, b.check_out, b.status, r.name AS room_name FROM reservations b JOIN rooms r ON r.id = b.room_id ORDER BY b.created_at DESC LIMIT 8");
     const counts = Object.fromEntries(reservations.rows.map((row) => [row.status, row.count]));
     response.json({ reservations: { total: Object.values(counts).reduce((sum: number, value) => sum + Number(value), 0), pending: counts.pending ?? 0, confirmed: counts.confirmed ?? 0, cancelled: counts.cancelled ?? 0, completed: counts.completed ?? 0 }, rooms: rooms.rows[0], recent: recent.rows });
   } catch (error) { console.error("Dashboard summary failed:", error); response.status(503).json({ error: "Dashboard summary is unavailable." }); }
