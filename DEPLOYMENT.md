@@ -57,13 +57,13 @@ Do not put the database connection string in `wrangler.jsonc`, commit it, or sen
 
 1. In the same Worker's **Settings → Variables and Secrets** section, add a **Variable** named `WEB_ORIGIN`.
 2. Set its value to your live website's origin: the protocol and domain only, with no path or trailing slash. For example, if the admin page is `https://siumi-rest.example/admin`, enter `https://siumi-rest.example`.
-3. Save the setting. Do not use `http://localhost:5174` here; that value is only for local development.
+3. Select **Deploy** to apply the setting. Do not use `http://localhost:5174` here; that value is only for local development.
 
 The website's origin is the address shown in the browser when you open `/admin`. The configured Worker compatibility date makes these settings available to the API.
 
 ### 5. Redeploy and test
 
-Redeploy `siumi-rest` after saving the Worker settings. Open `https://YOUR-WEBSITE-DOMAIN/api/health` and confirm it returns a healthy response. Then open `https://YOUR-WEBSITE-DOMAIN/admin` and sign in using the email and password from step 2.
+Redeploy `siumi-rest` after applying the Worker settings. Open `https://YOUR-WEBSITE-DOMAIN/api/health` and confirm it returns a healthy response. Then open `https://YOUR-WEBSITE-DOMAIN/admin` and sign in using the email and password from step 2.
 
 If sign-in still fails, confirm that `DATABASE_URL` points to the same database you migrated, `WEB_ORIGIN` exactly matches the website origin, and the database endpoint is reachable from Cloudflare Workers. A healthy `/api/health` response alone does not confirm database connectivity or persistence.
 
